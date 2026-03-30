@@ -156,7 +156,7 @@ function renderNotes() {
     const fragment = els.noteItemTemplate.content.cloneNode(true);
     fragment.querySelector(".category").textContent = note.category;
     fragment.querySelector(".updatedAt").textContent = formatDate(note.updatedAt);
-    fragment.querySelector(".body").textContent = note.body;
+    fragment.querySelector(".body").innerHTML = formatNoteBodyHtml(note.body);
 
     fragment.querySelector(".editBtn").addEventListener("click", () => openEditor(note.id));
     els.noteList.append(fragment);
@@ -229,6 +229,23 @@ function saveNoteFromForm() {
 function formatDate(ts) {
   const d = new Date(ts);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatNoteBodyHtml(body) {
+  const escaped = escapeHtml(body);
+  return escaped.replace(/([+-]\d+)/g, (matched) => {
+    const cls = matched.startsWith("+") ? "framePlus" : "frameMinus";
+    return `<strong class="${cls}">${matched}</strong>`;
+  });
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function pad(value) {
