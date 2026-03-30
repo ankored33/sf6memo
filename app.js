@@ -1,4 +1,5 @@
 const STORAGE_KEY = "sf6memo_v1";
+const CATEGORIES = ["フレーム", "確反", "その他"];
 
 const CHARACTERS = [
   ["ryu", "リュウ", "https://www.streetfighter.com/6/ja-jp/character/ryu"],
@@ -38,8 +39,6 @@ const state = {
 
 const els = {
   characterPanel: document.querySelector("#characterPanel"),
-  searchInput: document.querySelector("#searchInput"),
-  tagFilterInput: document.querySelector("#tagFilterInput"),
   newNoteBtn: document.querySelector("#newNoteBtn"),
   noteList: document.querySelector("#noteList"),
   characterLink: document.querySelector("#characterLink"),
@@ -47,8 +46,6 @@ const els = {
   editorTitle: document.querySelector("#editorTitle"),
   noteForm: document.querySelector("#noteForm"),
   categoryInput: document.querySelector("#categoryInput"),
-  titleInput: document.querySelector("#titleInput"),
-  tagsInput: document.querySelector("#tagsInput"),
   bodyInput: document.querySelector("#bodyInput"),
   cancelBtn: document.querySelector("#cancelBtn"),
   deleteBtn: document.querySelector("#deleteBtn"),
@@ -105,9 +102,6 @@ function bindEvents() {
     renderNotes();
   });
 
-  els.searchInput.addEventListener("input", renderNotes);
-  els.tagFilterInput.addEventListener("input", renderNotes);
-
   els.newNoteBtn.addEventListener("click", () => openEditor());
 
   els.noteForm.addEventListener("submit", (event) => {
@@ -141,20 +135,8 @@ function bindEvents() {
 }
 
 function getVisibleNotes() {
-  const q = normalize(els.searchInput.value.trim());
-  const tagQ = normalize(els.tagFilterInput.value.trim());
-
   return state.db.notes
     .filter((note) => note.characterId === state.selectedCharacterId)
-    .filter((note) => {
-      if (!q) return true;
-      const blob = normalize([note.title, note.body, note.category, ...note.tags].join(" "));
-      return blob.includes(q);
-    })
-    .filter((note) => {
-      if (!tagQ) return true;
-      return note.tags.some((tag) => normalize(tag).includes(tagQ));
-    })
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
@@ -174,16 +156,7 @@ function renderNotes() {
     const fragment = els.noteItemTemplate.content.cloneNode(true);
     fragment.querySelector(".category").textContent = note.category;
     fragment.querySelector(".updatedAt").textContent = formatDate(note.updatedAt);
-    fragment.querySelector(".title").textContent = note.title;
     fragment.querySelector(".body").textContent = note.body;
-
-    const tagsEl = fragment.querySelector(".tags");
-    for (const tag of note.tags) {
-      const chip = document.createElement("span");
-      chip.className = "tag";
-      chip.textContent = tag;
-      tagsEl.append(chip);
-    }
 
     fragment.querySelector(".editBtn").addEventListener("click", () => openEditor(note.id));
     els.noteList.append(fragment);
@@ -208,7 +181,7 @@ function openEditor(noteId = null) {
   if (!noteId) {
     els.editorTitle.textContent = "新規メモ";
     els.noteForm.reset();
-    els.categoryInput.value = "立ち回り";
+    els.categoryInput.value = CATEGORIES[0];
     els.deleteBtn.hidden = true;
     return;
   }
@@ -216,9 +189,7 @@ function openEditor(noteId = null) {
   const note = state.db.notes.find((n) => n.id === noteId);
   if (!note) return;
   els.editorTitle.textContent = "メモ編集";
-  els.categoryInput.value = note.category;
-  els.titleInput.value = note.title;
-  els.tagsInput.value = note.tags.join(", ");
+  els.categoryInput.value = normalizeCategory(note.category);
   els.bodyInput.value = note.body;
   els.deleteBtn.hidden = false;
 }
@@ -229,47 +200,30 @@ function closeEditor() {
 }
 
 function saveNoteFromForm() {
-  const title = els.titleInput.value.trim();
   const body = els.bodyInput.value.trim();
-  const category = els.categoryInput.value;
-  const tags = parseTags(els.tagsInput.value);
+  const category = normalizeCategory(els.categoryInput.value);
 
-  if (!title || !body) return;
+  if (!body) return;
 
   if (!state.editingNoteId) {
     state.db.notes.push({
       id: crypto.randomUUID(),
       characterId: state.selectedCharacterId,
       category,
-      title,
       body,
-      tags,
       updatedAt: Date.now()
     });
   } else {
     const note = state.db.notes.find((n) => n.id === state.editingNoteId);
     if (!note) return;
     note.category = category;
-    note.title = title;
     note.body = body;
-    note.tags = tags;
     note.updatedAt = Date.now();
   }
 
   saveDB();
   closeEditor();
   renderNotes();
-}
-
-function parseTags(raw) {
-  return Array.from(
-    new Set(
-      raw
-        .split(",")
-        .map((v) => v.trim())
-        .filter(Boolean)
-    )
-  );
 }
 
 function formatDate(ts) {
@@ -281,8 +235,19 @@ function pad(value) {
   return String(value).padStart(2, "0");
 }
 
-function normalize(value) {
-  return value.toLowerCase();
+function normalizeCategory(value) {
+  if (CATEGORIES.includes(value)) return value;
+  return "その他";
+}
+
+function normalizeNote(note) {
+  return {
+    id: note.id,
+    characterId: note.characterId,
+    category: normalizeCategory(note.category),
+    body: typeof note.body === "string" ? note.body : "",
+    updatedAt: Number.isFinite(note.updatedAt) ? note.updatedAt : Date.now()
+  };
 }
 
 function loadDB() {
@@ -298,6 +263,7 @@ function loadDB() {
     if (!Array.isArray(parsed.characters) || !Array.isArray(parsed.notes)) {
       throw new Error("invalid schema");
     }
+    parsed.notes = parsed.notes.map(normalizeNote);
     return parsed;
   } catch {
     return {

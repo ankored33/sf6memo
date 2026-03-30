@@ -24,17 +24,6 @@
         公式: <a id="characterLink" href="#" target="_blank" rel="noopener noreferrer">キャラページを開く</a>
       </p>
 
-      <div class="split">
-        <label class="field grow">
-          <span>検索</span>
-          <input id="searchInput" type="search" placeholder="タイトル・本文・タグ" />
-        </label>
-        <label class="field grow">
-          <span>タグ</span>
-          <input id="tagFilterInput" type="text" placeholder="例: 対空" />
-        </label>
-      </div>
-
       <button id="newNoteBtn" class="primary">新規メモ</button>
     </section>
 
@@ -49,22 +38,10 @@
         <label class="field">
           <span>カテゴリ</span>
           <select id="categoryInput" required>
-            <option value="立ち回り">立ち回り</option>
-            <option value="対空">対空</option>
+            <option value="フレーム">フレーム</option>
             <option value="確反">確反</option>
-            <option value="起き攻め">起き攻め</option>
             <option value="その他">その他</option>
           </select>
-        </label>
-
-        <label class="field">
-          <span>タイトル</span>
-          <input id="titleInput" type="text" maxlength="120" required />
-        </label>
-
-        <label class="field">
-          <span>タグ（カンマ区切り）</span>
-          <input id="tagsInput" type="text" placeholder="対空, SA対策" />
         </label>
 
         <label class="field">
@@ -87,9 +64,7 @@
         <span class="category"></span>
         <time class="updatedAt"></time>
       </div>
-      <h3 class="title"></h3>
       <p class="body"></p>
-      <div class="tags"></div>
       <button class="editBtn">編集</button>
     </article>
   </template>
