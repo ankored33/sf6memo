@@ -13,7 +13,6 @@
 ## 起動
 
 ```bash
-cd sf6memo-app
 python3 -m http.server 8080
 ```
 
@@ -27,4 +26,3 @@ python3 -m http.server 8080
 
 - 端末ブラウザの `localStorage` に保存されます。
 - キー: `sf6memo_v1`
-
