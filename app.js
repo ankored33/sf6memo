@@ -37,7 +37,7 @@ const state = {
 };
 
 const els = {
-  characterSelect: document.querySelector("#characterSelect"),
+  characterPanel: document.querySelector("#characterPanel"),
   searchInput: document.querySelector("#searchInput"),
   tagFilterInput: document.querySelector("#tagFilterInput"),
   newNoteBtn: document.querySelector("#newNoteBtn"),
@@ -60,7 +60,7 @@ init();
 
 function init() {
   syncCharacters();
-  renderCharacterOptions();
+  renderCharacterPanel();
   bindEvents();
   renderNotes();
   registerServiceWorker();
@@ -76,22 +76,32 @@ function syncCharacters() {
   saveDB();
 }
 
-function renderCharacterOptions() {
-  els.characterSelect.innerHTML = "";
+function renderCharacterPanel() {
+  els.characterPanel.innerHTML = "";
   for (const c of state.db.characters) {
-    const option = document.createElement("option");
-    option.value = c.id;
-    option.textContent = c.name;
-    els.characterSelect.append(option);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "characterBtn";
+    btn.dataset.characterId = c.id;
+    btn.textContent = c.name;
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", String(c.id === state.selectedCharacterId));
+    if (c.id === state.selectedCharacterId) {
+      btn.classList.add("active");
+    }
+    els.characterPanel.append(btn);
   }
-  els.characterSelect.value = state.selectedCharacterId;
   renderCharacterLink();
 }
 
 function bindEvents() {
-  els.characterSelect.addEventListener("change", () => {
-    state.selectedCharacterId = els.characterSelect.value;
-    renderCharacterLink();
+  els.characterPanel.addEventListener("click", (event) => {
+    const target = event.target.closest(".characterBtn");
+    if (!target) return;
+    const nextId = target.dataset.characterId;
+    if (!nextId || nextId === state.selectedCharacterId) return;
+    state.selectedCharacterId = nextId;
+    renderCharacterPanel();
     renderNotes();
   });
 

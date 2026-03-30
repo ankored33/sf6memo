@@ -70,6 +70,27 @@ h2 {
   color: var(--muted);
 }
 
+.characterPanel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.characterBtn {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.characterBtn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: #7f1d1d;
+}
+
 .characterLinkWrap {
   margin: 0 0 10px;
   font-size: 0.9rem;
