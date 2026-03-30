@@ -1,5 +1,5 @@
 const STORAGE_KEY = "sf6memo_v1";
-const CATEGORIES = ["フレーム", "確反", "その他"];
+const CATEGORIES = ["フレーム", "その他"];
 
 const CHARACTERS = [
   ["ryu", "リュウ", "https://www.streetfighter.com/6/ja-jp/character/ryu/frame"],
