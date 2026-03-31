@@ -5,15 +5,14 @@
 ## 機能
 
 - キャラ別メモ
-- カテゴリ（立ち回り・対空・確反・起き攻め・その他）
-- タグ
-- 検索（本文/タイトル/タグ）
-- オフライン利用（Service Worker + LocalStorage）
+- カテゴリ（フレーム・その他）
+- オフライン利用（Service Worker）
+- JSON ファイル保存（`data/notes.json`）
 
 ## 起動
 
 ```bash
-python3 -m http.server 8080
+python3 scripts/dev_server.py --port 8080
 ```
 
 ブラウザで `http://localhost:8080` を開いてください。
@@ -24,5 +23,6 @@ python3 -m http.server 8080
 
 ## データ
 
-- 端末ブラウザの `localStorage` に保存されます。
-- キー: `sf6memo_v1`
+- メモ本体は `data/notes.json` に保存されます。
+- 初回起動時、既存の `localStorage` (`sf6memo_v1`) にメモがあり、JSON が空なら自動移行します。
+- 別 PC でも同じリポジトリの `data/notes.json` を使えば内容を共有できます。

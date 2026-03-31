@@ -7,6 +7,7 @@
   --accent: #b91c1c;
   --accent-soft: #fee2e2;
   --danger: #991b1b;
+  --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
 }
 
 * {
@@ -15,6 +16,7 @@
 
 html,
 body {
+  min-height: 100%;
   margin: 0;
   padding: 0;
   background: linear-gradient(160deg, #f9fafb 0%, #e5e7eb 100%);
@@ -29,9 +31,10 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
   background: #0f172a;
   color: #f8fafc;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.28);
 }
 
 .topbar h1 {
@@ -39,10 +42,20 @@ body {
   font-size: 1.05rem;
 }
 
+.topbarSub {
+  margin: 4px 0 0;
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 0.75rem;
+}
+
+.installBtn {
+  flex-shrink: 0;
+}
+
 .container {
   max-width: 900px;
   margin: 0 auto;
-  padding: 14px;
+  padding: 14px 14px calc(96px + env(safe-area-inset-bottom));
   display: grid;
   gap: 12px;
 }
@@ -52,6 +65,46 @@ body {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+.installPanel {
+  display: grid;
+  gap: 6px;
+  border-color: #cbd5e1;
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+}
+
+.installTitle,
+.installHint {
+  margin: 0;
+}
+
+.installTitle {
+  font-weight: 700;
+}
+
+.installHint {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.backupPanel {
+  display: grid;
+  gap: 10px;
+}
+
+.backupHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.backupText {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 h2 {
@@ -74,10 +127,13 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  max-height: 174px;
+  overflow: auto;
+  padding-right: 2px;
 }
 
 .characterBtn {
-  padding: 7px 10px;
+  padding: 9px 12px;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--text);
@@ -124,6 +180,7 @@ textarea {
 button {
   border: 0;
   border-radius: 10px;
+  min-height: 44px;
   padding: 10px 12px;
   cursor: pointer;
 }
@@ -150,8 +207,8 @@ button {
 
 .noteItem {
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px;
+  border-radius: 14px;
+  padding: 12px;
   background: #fff;
 }
 
@@ -195,9 +252,57 @@ button {
 .actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .empty {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+  min-width: 120px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+  box-shadow: 0 20px 40px rgba(127, 29, 29, 0.35);
+}
+
+@media (min-width: 721px) {
+  .desktopOnly {
+    display: inline-flex;
+  }
+
+  .fab {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .desktopOnly {
+    display: none;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .backupHead {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .noteHead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions > * {
+    flex: 1 1 120px;
+  }
 }
